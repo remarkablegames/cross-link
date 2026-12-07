@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/favicon.svg" width="200" alt="Cross-Link">
+  <img src="public/cover.jpeg" width="600" alt="Cross-Link">
 </p>
 
 # Cross-Link
