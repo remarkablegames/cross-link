@@ -1,12 +1,18 @@
 name: build
 on: [push, pull_request]
 
+concurrency:
+  group: ${{ github.workflow_ref }}
+  cancel-in-progress: ${{ github.ref_name != 'master' }}
+
 permissions:
   contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      GOOGLE_ANALYTICS_ID: ${{ secrets.GOOGLE_ANALYTICS_ID }}
 
     steps:
       - name: Checkout repository
@@ -32,22 +38,24 @@ jobs:
       - name: Type check
         run: npm run lint:tsc
 
-      - name: Build for page test
-        run: npm run build
-
       - name: Page test
         uses: remarkablemark/page-test-action@v1
         with:
-          url: http://localhost:3000
-          start: python3 -m http.server 3000 --directory dist
-          wait-on: http://localhost:3000
+          url: http://localhost:5173
+          start: npm start
+          wait-on: http://localhost:5173
 
-      - name: Build for deploy
+      - name: Build for GitHub Pages
         run: npm run build -- --base /${{ github.event.repository.name }}/
-        env:
-          VITE_GOOGLE_ANALYTICS_ID: ${{ secrets.GOOGLE_ANALYTICS_ID }}
 
-      - name: Deploy
+      - name: Inject Google Analytics
+        if: github.ref_name == 'master' && env.GOOGLE_ANALYTICS_ID != ''
+        uses: remarkablemark/google-analytics-action@v1
+        with:
+          html-path: dist/index.html
+          measurement-id: ${{ env.GOOGLE_ANALYTICS_ID }}
+
+      - name: Deploy to GitHub Pages
         if: github.ref_name == 'master'
         uses: remarkablemark/gitploy-action@v1
         with:
