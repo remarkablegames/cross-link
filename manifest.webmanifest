@@ -1,0 +1,18 @@
+{
+  "name": "Cross-Link",
+  "short_name": "Cross-Link",
+  "description": "Connect the dots. Cross the lines.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0a0a1a",
+  "theme_color": "#0a0a1a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
